@@ -1,0 +1,76 @@
+<div class="card">
+  <h1>Customer List</h1>
+
+
+  <div class="toolbar">
+    <input
+      class="search-input"
+      type="text"
+      placeholder="Search by handle..."
+      (input)="onSearch($event)"
+    />
+  </div>
+
+  @if (store.loading()) {
+    <app-loading-state message="Loading customers..."></app-loading-state>
+  } @else if (store.error()) {
+    <app-error-state
+      title="Failed to load customers list"
+      [description]="store.error() || 'Please try again later.'"
+    />
+  } @else if (store.hasLoaded() && store.customers().length === 0) {
+    <app-empty-state title="No customers found" description="Try adjusting your search." />
+  } @else {
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Handle</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Company</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (customer of store.customers(); track customer.handle) {
+            <tr>
+              <td>
+                <a class="table-link" [routerLink]="['/customers', customer.handle]">
+                  {{ customer.handle }}
+                </a>
+              </td>
+
+              <td>{{ customer.first_name }} {{ customer.last_name }}</td>
+
+              <td>
+                {{ customer.email }}
+              </td>
+
+              <td>
+                {{ customer.company ?? '-' }}
+              </td>
+
+              <td>
+                {{ customer.created | date: 'd MMM y, HH:mm' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (store.hasNextPage()) {
+    <div class="load-more">
+      <button type="button" (click)="store.loadMoreCustomers()" [disabled]="store.loadingMore()">
+        @if (store.loadingMore()) {
+          Loading more...
+        } @else {
+          Load more
+        }
+      </button>
+    </div>
+  }
+</div>

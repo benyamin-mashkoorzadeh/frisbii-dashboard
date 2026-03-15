@@ -1,0 +1,26 @@
+<aside class="sidebar">
+  <div class="sidebar__top">
+    <div class="sidebar__logo">
+      <img
+        src="https://frisbii.com/wp-content/uploads/2024/11/Logo_Frisbii_Site_Identity_blue_80px.svg"
+        alt="Frisbii"
+      />
+      <p class="sidebar__subtitle">Subscription Dashboard</p>
+    </div>
+
+    <div class="sidebar__section">
+      <p class="sidebar__section-title">Navigation</p>
+
+      <nav class="sidebar__nav">
+        <a routerLink="/customers" routerLinkActive="active" class="sidebar__link">
+          <span class="sidebar__icon">👥</span>
+          <span>Customers</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+
+  <button class="theme-toggle" (click)="toggleTheme()">
+    {{ isDark() ? '☀️' : '🌙' }}
+  </button>
+</aside>

@@ -1,0 +1,10 @@
+<div class="toast" [class.toast--error]="type() === 'error'"
+ [class.toast--success]="type() === 'success'">
+  <span class="toast__icon">
+    {{ type() === 'success' ? '✔' : '⚠' }}
+  </span>
+
+  <span class="toast__message">
+    {{ message() }}
+  </span>
+</div>

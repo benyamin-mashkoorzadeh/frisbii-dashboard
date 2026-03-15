@@ -1,0 +1,45 @@
+.breadcrumb {
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: #94a3b8;
+}
+
+.breadcrumb a {
+  color: #60a5fa;
+  text-decoration: none;
+  margin-left: 20px;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb-separator {
+  margin: 0 6px;
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 6px 12px;
+
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+
+  background: #f8fafc;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  color: #334155;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.back-button:hover {
+  background: #e2e8f0;
+}

@@ -1,0 +1,243 @@
+<h1>Customer Details</h1>
+
+<div class="breadcrumb">
+  <button class="back-button" (click)="goBack()">← Back</button>
+  
+  <a routerLink="/customers">Customers</a>
+
+  <span class="breadcrumb-separator">/</span>
+
+  <span>{{ store.customer()?.handle }}</span>
+</div>
+
+<div class="tabs">
+  <button
+    type="button"
+    class="tab-button"
+    [class.active]="activeTab() === 'overview'"
+    (click)="activeTab.set('overview')"
+  >
+    Overview
+  </button>
+
+  <button
+    type="button"
+    class="tab-button"
+    [class.active]="activeTab() === 'invoices'"
+    (click)="activeTab.set('invoices')"
+  >
+    Invoices
+  </button>
+
+  <button
+    type="button"
+    class="tab-button"
+    [class.active]="activeTab() === 'subscriptions'"
+    (click)="activeTab.set('subscriptions')"
+  >
+    Subscriptions
+  </button>
+</div>
+
+<!-- Overview Section -->
+@if (activeTab() === 'overview') {
+  <div class="card">
+    @if (store.loadingCustomer()) {
+      <app-loading-state message="Loading customers..."></app-loading-state>
+    } @else if (store.error()) {
+      <app-error-state
+        title="Failed to load customer overviews"
+        [description]="store.error() || 'Please try again later.'"
+      />
+    } @else if (store.customer(); as customer) {
+      <div class="card-title">Customer Details</div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <span class="detail-label">Handle</span>
+          <span class="detail-value">{{ customer.handle }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Name</span>
+          <span class="detail-value"> {{ customer.first_name }} {{ customer.last_name }} </span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Email</span>
+          <span class="detail-value">{{ customer.email }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Company</span>
+          <span class="detail-value">{{ customer.company ?? '-' }}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="detail-label">Created</span>
+          <span class="detail-value">{{ customer.created | date: 'medium' }}</span>
+        </div>
+      </div>
+    }
+  </div>
+}
+<!-- Subscription Section -->
+
+<!-- Invoice Section -->
+@if (activeTab() === 'invoices') {
+  <div class="card">
+    <div class="card-title">Invoices</div>
+    @if (store.loadingInvoice()) {
+      <app-loading-state message="Loading invoices..."></app-loading-state>
+    } @else if (store.error()) {
+      <app-error-state
+        title="Failed to load customer invoices"
+        [description]="store.error() || 'Please try again later.'"
+      />
+    } @else {
+      @if (store.invoices().length === 0) {
+        <app-empty-state
+          title="No invoices for the customer found"
+          description="Try adjusting your search."
+        />
+      } @else {
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Handle</th>
+                <th>State</th>
+                <th>Amount</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (invoice of store.invoices(); track invoice.handle) {
+                <tr>
+                  <td>{{ invoice.handle }}</td>
+                  <td>
+                    <app-state-badge [state]="invoice.state"></app-state-badge>
+                  </td>
+                  <td>{{ invoice.amount }} {{ invoice.currency }}</td>
+                  <td>{{ invoice.due | date: 'medium' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+    @if (store.hasMoreInvoices()) {
+      <div class="load-more">
+        <button
+          type="button"
+          (click)="store.loadMoreInvoices(store.customer()?.handle || '')"
+          [disabled]="store.loadingMoreInvoice()"
+        >
+          @if (store.loadingMoreInvoice()) {
+            Loading more invoices...
+          } @else {
+            Load more invoices
+          }
+        </button>
+      </div>
+    }
+  </div>
+}
+<!-- Invoice Section -->
+
+<!-- Subscription Section -->
+@if (activeTab() === 'subscriptions') {
+  <div class="card">
+    <div class="card-title">Subscriptions</div>
+    @if (store.loadingSubscription()) {
+      <app-loading-state message="Loading subscriptions..."></app-loading-state>
+    } @else if (store.error()) {
+      <app-error-state
+        title="Failed to load customer subscriptions"
+        [description]="store.error() || 'Please try again later.'"
+      />
+    } @else {
+      @if (store.subscriptions().length === 0) {
+        <app-empty-state
+          title="No subscription for the customer found"
+          description="Try adjusting your search."
+        />
+      } @else {
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Handle</th>
+                <th>Plan</th>
+                <th>State</th>
+                <th>Created</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (subscription of store.subscriptions(); track subscription.handle) {
+                <tr>
+                  <td>{{ subscription.handle }}</td>
+                  <td>{{ subscription.plan }}</td>
+                  <td>
+                    <app-state-badge [state]="subscription.state"></app-state-badge>
+                  </td>
+                  <td>{{ subscription.created | date: 'medium' }}</td>
+                  <td>
+                    @if (subscription.state === 'active') {
+                      <button
+                        type="button"
+                        (click)="
+                          store.pauseSubscription(
+                            subscription.handle,
+                            store.customer()?.handle || ''
+                          )
+                        "
+                      >
+                        Pause
+                      </button>
+                    } @else if (subscription.state === 'on_hold') {
+                      <button
+                        type="button"
+                        (click)="
+                          store.unpauseSubscription(
+                            subscription.handle,
+                            store.customer()?.handle || ''
+                          )
+                        "
+                      >
+                        Unpause
+                      </button>
+                    } @else {
+                      -
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+    @if (store.hasMoreSubscriptions()) {
+      <div class="load-more">
+        <button
+          type="button"
+          (click)="store.loadMoreSubscriptions(store.customer()?.handle || '')"
+          [disabled]="store.loadingMoreSubscription()"
+        >
+          @if (store.loadingMoreSubscription()) {
+            Loading more subscriptions...
+          } @else {
+            Load more subscriptions
+          }
+        </button>
+      </div>
+    }
+  </div>
+}
+<!-- Subscription Section -->
